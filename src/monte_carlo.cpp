@@ -53,7 +53,7 @@ MonteCarloStatus MonteCarloCorrelatedSimulator::simulate(
 	const std::vector<double>& volatilities,
 	const std::vector<double>& corr_matrix
 ){
-	num_assets = s0.size();
+	num_assets = initial_prices.size();
 	if (initial_prices.size() != num_assets || drifts.size() != num_assets || volatilities.size() != num_assets || corr_matrix.size() != num_assets * num_assets){
 		return MonteCarloStatus::vector_size_mismatch;
 	}

@@ -4,6 +4,8 @@ project(MonteCarloCurrency VERSION 1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+find_package(OpenMP REQUIRED)
+
 include(FetchContent)
 
 FetchContent_Declare(
@@ -23,6 +25,9 @@ FetchContent_MakeAvailable(benchmark)
 
 add_library(monte_carlo_lib src/monte_carlo.cpp)
 target_include_directories(monte_carlo_lib PUBLIC include)
+if(OpenMP_CXX_FOUND)
+    target_link_libraries(monte_carlo_lib PUBLIC OpenMP::OpenMP_CXX)
+endif()
 
 add_executable(monte_carlo_app src/main.cpp)
 target_link_libraries(monte_carlo_app PRIVATE monte_carlo_lib)
