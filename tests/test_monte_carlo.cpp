@@ -60,7 +60,7 @@ TEST_CASE("Zero volatility deterministic test", "[simulate]") {
 	std::vector<double> strikes = {1.5, 1.75};
 	double risk_free_rate = 0.05;
 
-	MonteCarloStatus status = sim.simulate(S0, mu, sigma, corr);
+	MonteCarloStatus status = sim.simulate(s0, mu, sigma, corr);
 	REQUIRE(status == MonteCarloStatus::success);
 
 	auto prices = sim.option_prices(strikes, risk_free_rate);
