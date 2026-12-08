@@ -74,7 +74,7 @@ MonteCarloStatus MonteCarloCorrelatedSimulator::simulate(
 	{
 		std::random_device rd;
 		std::mt19937 gen(rd());
-		std::normal_distribution<> d(0, 1.);
+		std::normal_distribution<> d(0, 1.);// генераторы случайных чисел не потокобезопасны, поэтому для каждого потока свой объект
 
 		std::vector<double> Z_independent(num_assets);
 		std::vector<double> Z_correlated(num_assets);
@@ -106,7 +106,7 @@ MonteCarloStatus MonteCarloCorrelatedSimulator::simulate(
 }
 
 std::optional<std::pair<std::vector<double>, std::vector<double>>> MonteCarloCorrelatedSimulator::option_prices(const std::vector<double>& strikes, double risk_free_rate) const {
-	if (strikes.size() != num_assets){
+	if (strikes.size() != num_assets || S.size() != static_cast<size_t>(simulations) * num_assets){
 		return std::nullopt;
 	}
 	std::vector<double> call_prices(num_assets, 0);
