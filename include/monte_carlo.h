@@ -8,7 +8,19 @@
  * @code
  * #include "monte_carlo.h"
  * 
- * auto prices = simulate(100., 0.05, 0.2, 1.0, 252, 10000);
+ * MonteCarloCorrelatedSimulator sim(1., 252, 10000);
+ *
+ * std::vector<double> s0 = {1.10, 1.25};
+ * std::vector<double> mu = {0.0, 0.0};
+ * std::vector<double> sigma = {0.1, 0.1};
+ * std::vector<double> corr = {
+ *     1.0, 0.0,
+ *     0.0, 1.0
+ * };
+ *
+ * MonteCarloStatus status = sim.simulate(s0, mu, sigma, corr);
+ *
+ * auto prices = sim.option_prices({1.11, 1.26}, 0.05);
  * @endcode
  */
 #ifndef MONTE_CARLO_H
@@ -81,7 +93,6 @@ public:
 	 * @param volatilities Вектор волатильностей.
 	 * @param corr_matrix Матрица корреляций.
 	 * @return MonteCarloStatus Код ошибки.
-	 * @see MonteCarloStatus
 	 */
 	MonteCarloStatus simulate(
 		const std::vector<double>& initial_prices,
@@ -92,8 +103,7 @@ public:
 	
 	/**
 	 * @brief Оценка цен опционов Call и Put.
-	 * @details Поведение не определено при использовании до вызова функции simulate.
-	 * @see simulate
+	 * @details Поведение не определено при использовании до вызова функции simulate() или если simulate() вернуло не MonteCarloStatus::success.,
 	 * @param strikes Вектор цен исполнения (страйков).
 	 * @param risk_free_rate Безрисковая процентная ставка.
 	 * @return std::optional<std::pair<std::vector<double>, std::vector<double>>> Пара векторов: (цены Call, цены Put), или ничего, если длина вектора страйков не совпадает с количеством активов.
