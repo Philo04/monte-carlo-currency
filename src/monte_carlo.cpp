@@ -65,7 +65,7 @@ MonteCarloStatus MonteCarloCorrelatedSimulator::simulate(
 		return MonteCarloStatus::non_positive_matrix;
 	}
 	
-	S.reserve(simulations * num_assets);
+	S.resize(simulations * num_assets);
 
 	double dt = time / steps;
 	double sqrt_dt = std::sqrt(dt);

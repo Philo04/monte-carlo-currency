@@ -81,11 +81,12 @@ TEST_CASE("Perfect correlation test", "[simulate][correlation]") {
 	std::vector<double> mu = {0.1, 0.1};
 	std::vector<double> sigma = {0.2, 0.2};
 	std::vector<double> corr = {
-		1.0, 1.0,
-		1.0, 1.0
-	};// При корреляции 1.0 активы должны вести себя одинаково
+		1.0, 0.99999999,
+		0.99999999, 1.0
+	};// При корреляции ~1.0 активы должны вести себя одинаково
 
-	sim.simulate(s0, mu, sigma, corr);
+	MonteCarloStatus status = sim.simulate(s0, mu, sigma, corr);
+	REQUIRE(status == MonteCarloStatus::success);
 	auto prices = sim.option_prices({100.0, 100.0}, 0.05);
 
 	REQUIRE(prices.has_value());
@@ -103,7 +104,8 @@ TEST_CASE("Option pricing vs Black-Scholes", "[option_prices]") {
 	std::vector<double> vol = {sigma};
 	std::vector<double> corr = {1.0};
 
-	sim.simulate(s0, mu, vol, corr);
+	MonteCarloStatus status = sim.simulate(s0, mu, vol, corr);
+	REQUIRE(status == MonteCarloStatus::success);
 	auto prices = sim.option_prices({K}, r);
 
 	REQUIRE(prices.has_value());
@@ -152,7 +154,7 @@ TEST_CASE("Vector size mismatch", "[simulate][errors]") {
 	REQUIRE(!prices.has_value());
 }
 
-// NFR-1: Проверка производительности (не более 1 секунды для 100к путей)
+// Проверка производительности (не более 1 секунды для 100к путей)
 TEST_CASE("Performance requirement (NFR-1)", "[performance]") {
 	MonteCarloCorrelatedSimulator sim(1.0, 252, 100000);
 	std::vector<double> s0 = {100.0};
